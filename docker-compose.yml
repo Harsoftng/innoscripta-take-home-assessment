@@ -65,19 +65,19 @@ services:
       - newspulse
 
   # React Frontend
-#  frontend:
-#    build:
-#      context: ./frontend
-#      dockerfile: Dockerfile
-#    container_name: newspulse_frontend
-#    ports:
-#      - "3000:80"
-#    environment:
-#      - REACT_APP_API_URL=http://localhost:8000/api
-#    depends_on:
-#      - backend
-#    networks:
-#      - newspulse
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: newspulse_frontend
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000/api
+    depends_on:
+      - backend
+    networks:
+      - newspulse
 
 volumes:
   mysql_data:

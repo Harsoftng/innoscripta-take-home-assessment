@@ -44,17 +44,6 @@ Added some basic structure but didn't have time to write comprehensive tests. Wo
 - Could use pagination cursor instead of page numbers for better performance
 - Redis caching isn't fully utilized yet
 
-## Time Breakdown
-
-Roughly spent:
-- Backend setup & models: 2-3 hours
-- Scraper services: 2 hours
-- Frontend setup & Redux: 2-3 hours
-- UI components & pages: 3-4 hours
-- Docker setup: 1 hour
-- Documentation: 1 hour
-
-Total: ~15-16 hours (spread over a few days)
 
 ## If I Had More Time
 
