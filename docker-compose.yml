@@ -1,0 +1,87 @@
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: newspulse_db
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-newspulse}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_USER: ${DB_USERNAME:-newspulse_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - newspulse
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: newspulse_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - newspulse
+
+  # Laravel Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: newspulse_backend
+    working_dir: /var/www
+    environment:
+      - APP_ENV=${APP_ENV:-local}
+      - APP_DEBUG=${APP_DEBUG:-true}
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=${DB_DATABASE:-newspulse}
+      - DB_USERNAME=${DB_USERNAME:-newspulse_user}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - newspulse
+
+  # Nginx for Laravel
+  nginx:
+    image: nginx:alpine
+    container_name: newspulse_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www
+      - ./backend/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+    networks:
+      - newspulse
+
+  # React Frontend
+#  frontend:
+#    build:
+#      context: ./frontend
+#      dockerfile: Dockerfile
+#    container_name: newspulse_frontend
+#    ports:
+#      - "3000:80"
+#    environment:
+#      - REACT_APP_API_URL=http://localhost:8000/api
+#    depends_on:
+#      - backend
+#    networks:
+#      - newspulse
+
+volumes:
+  mysql_data:
+
+networks:
+  newspulse:
+    driver: bridge
